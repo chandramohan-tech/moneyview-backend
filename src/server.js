@@ -69,6 +69,21 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
+async function ensureUsersTable() {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      mobile VARCHAR(32) NULL,
+      password_hash VARCHAR(255) NOT NULL,
+      role VARCHAR(32) NOT NULL DEFAULT 'borrower',
+      status VARCHAR(32) NOT NULL DEFAULT 'active',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
+
 async function ensureSessionsTable() {
   await db.query(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -92,11 +107,12 @@ async function startServer() {
     }
 
     await db.query("SELECT 1");
+    await ensureUsersTable();
     await ensureSessionsTable();
     await ensureLendingSchema();
     console.log("MySQL Database Connected");
 
-    app.listen(PORT, "127.0.0.1", () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`CredNexa Server Running on http://localhost:${PORT}`);
     });
   } catch (error) {
